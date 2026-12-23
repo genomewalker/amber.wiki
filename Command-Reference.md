@@ -103,16 +103,4 @@ Use an indexed BAM and a directory of bin FASTAs.
 amber damage --bam reads.bam --bins resolved --output damage.tsv
 ```
 
-## amber seeds
-
-```bash
-amber seeds --contigs assembly.fa --hmm auxiliary/checkm_markers_only.hmm --output seeds.txt
-```
-
-## amber chimera
-
-```bash
-amber chimera --contigs assembly.fa --bam reads.bam --output chimeras
-```
-
 See [Output formats](Output-Formats) for the corresponding files.
