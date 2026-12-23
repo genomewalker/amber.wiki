@@ -13,11 +13,11 @@ the additional dimensions for multiple BAMs.
 
 ## Damage profile (10 dims)
 
-The binning profile uses eligible terminal observations per contig. With `x` mismatches in `n` opportunities, the smoothed rate is `(x + 0.5) / (n + 1)`. At zero opportunities this returns 0.5, which carries no evidence of damage.
+The binning profile uses eligible terminal observations per contig. With $x$ mismatches in $n$ opportunities, the smoothed rate is $(x + 0.5)/(n + 1)$. At zero opportunities this returns 0.5, which carries no evidence of damage.
 
 **Dimensions 1–5:** C→T rate at 5′ positions 1, 2, 3, 4, 5
 
-At each position x counts reads with T opposite reference C and n counts
+At each position $x$ counts reads with T opposite reference C and $n$ counts
 eligible observations of reference C. Reverse the strand and use G→A
 for the other end.
 
@@ -29,13 +29,13 @@ for the other end.
 
 ## Decay parameters (2 dims)
 
-**Dim 11: λ₅′** — exponential decay constant fitted to the 5′ C→T profile
-**Dim 12: λ₃′** — exponential decay constant fitted to the 3′ G→A profile
+**Dim 11: $\lambda_{5'}$** — exponential decay constant fitted to the 5′ C→T profile
+**Dim 12: $\lambda_{3'}$** — exponential decay constant fitted to the 3′ G→A profile
 
-For positions p = 0,…,4 with rate r_p above 0.011, AMBER regresses
-ln(r_p − 0.01) on p. It clamps the negative slope to [0.1, 2.0]
+For positions $p = 0,\dots,4$ with rate $r_p$ above 0.011, AMBER regresses
+$\ln(r_p - 0.01)$ on $p$. It clamps the negative slope to [0.1, 2.0]
 and the exponentiated intercept to [0.01, 0.5]. An indeterminate fit
-uses λ = 0.5 and amplitude 0.1. The embedding uses λ/2 for each end.
+uses $\lambda = 0.5$ and amplitude 0.1. The embedding uses $\lambda/2$ for each end.
 
 ## Fragment length (2 dims)
 
@@ -48,12 +48,12 @@ For the binning feature, each eligible alignment contributes a length. AMBER use
 
 ## Damage-stratified coverage (2 dims)
 
-**Dim 15:** log1p(coverage from ancient reads) / 5
-**Dim 16:** log1p(coverage from modern reads) / 5
+**Dim 15:** $\ln(1 + \text{coverage from ancient reads})/5$
+**Dim 16:** $\ln(1 + \text{coverage from modern reads})/5$
 
 The high-damage channel sums the alignment length feature for reads with
-p > 0.6 and divides by contig length. The low-damage channel does the same
-for p < 0.4. Intermediate values contribute to neither channel. By contrast
+$p > 0.6$ and divides by contig length. The low-damage channel does the same
+for $p < 0.4$. Intermediate values contribute to neither channel. By contrast
 the library-specific depth features use soft probability weights.
 
 The ratio of high-damage coverage to the sum of both coverage channels describes the classified reads. Its precision depends on coverage. When both channels have zero coverage the ratio is undefined.
@@ -80,12 +80,12 @@ occupied cells when more than one cell is occupied, the occupied fraction
 of the grid and the variance of cell counts divided by their squared mean.
 The nine coordinates comprise six between-scale changes and the three values
 at resolution 32. Each is multiplied by a length weight
-1 / (1 + (4000 / L)^(4 / ln 10)) for a contig of L bp, which is 0.5 at 4 kb.
+$1/\left(1 + (4000/L)^{4/\ln 10}\right)$ for a contig of $L$ bp, which is 0.5 at 4 kb.
 
 ## Feature normalisation
 
 The default graph uses L2 normalisation of each concatenated vector.
-For S ≥ 2, the seven coordinates per library precede the CGR block.
+For $S \ge 2$, the seven coordinates per library precede the CGR block.
 See the [library feature equations](Co-assembly#library-features).
 
 ## Summary table for one library
