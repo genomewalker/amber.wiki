@@ -130,7 +130,7 @@ AMBER retains pairs at or above `--min-cobin-frac` (default 2/3). For mean embed
 w_{ij}=p_{\text{cobin}}(i,j)\exp\left(-\|\bar{x}_i-\bar{x}_j\|_2/b\right)
 ```
 
-Leiden partitions are ranked by an internal marker score. Increasing the number of input runs can change the partition in either direction.
+If the first archive carries marker assignments, a pair of marker-carrying contigs that share no marker has its weight multiplied by 1.3, and a pair sharing $m$ markers has it multiplied by $e^{-3m}$. Leiden partitions are ranked by an internal marker score. Increasing the number of input runs can change the partition in either direction.
 
 ---
 
