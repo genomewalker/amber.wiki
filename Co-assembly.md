@@ -1,5 +1,10 @@
 # Co-assembly, placement and joint consensus
 
+In a co-assembly, reads from several sequencing libraries are assembled
+together. This page explains how AMBER keeps the libraries apart: during
+binning, when deciding where a read that matches several contigs belongs,
+and when combining libraries into one consensus.
+
 Use one reference sequence dictionary per assembly. Keep the libraries separate.
 A library is a BAM with its own alignment and error process. A sample is the
 set of libraries that you explicitly choose to call together. The same FASTA
@@ -78,6 +83,11 @@ before clustering. It does not impose a post hoc taxonomic exclusion.
 
 ## Native fragment reassignment
 
+A read can match several contigs almost equally well, for example when
+related strains share a gene. `amber reassign` estimates the probability
+that each candidate place is the right one. It uses the whole library to
+learn which contigs are more abundant.
+
 ```bash
 amber reassign --bam lib1.placements.bam --out lib1.weighted.bam \
   --threads 8 --min-length 1 --max-length 10000 \
@@ -119,6 +129,11 @@ See [output tags](Output-Formats#fragment-placements).
 
 ### Mixture fit
 
+In short, each contig gets an abundance weight. The probability of a
+placement is proportional to that weight times how well the read matches
+there. The weights are re-estimated until they settle. An extra
+"unassigned" option takes reads that fit nowhere well.
+
 For fragment $i$, placement $a$ on contig $c(a)$ has score $s_{ia}$. Each contig with
 an eligible placement initially has weight $1/K$ for $K$ such contigs. The
 unassigned component $u$ starts with weight 0.05. Its score is the highest
@@ -148,6 +163,11 @@ There is no subsequent renormalisation. Both mates receive the same `ZP`
 and `ZF`. A value of one can reflect a lack of supplied alternatives.
 
 ## Joint calling
+
+To call one consensus base from several libraries, AMBER multiplies the
+evidence from each library. Reads that are probably misplaced count for
+less. If the libraries clearly support different bases, the site is masked
+instead of being forced to one answer.
 
 Index the reassigned BAMs and list them in a manifest, one library per row.
 

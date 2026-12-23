@@ -1,6 +1,11 @@
 # aDNA Feature Space
 
-The single-library layout with damage features has **157 dimensions**: 128 from the encoder, 20 from damage and length, and 9 from chaos game representation (CGR). The aDNA and CGR features bypass the encoder and are concatenated after training.
+Each contig is described by a list of numbers, and contigs with similar
+numbers end up in the same bin. With one library the list has 157 numbers:
+128 learned by the neural network, 20 that describe DNA damage and fragment
+length, and 9 that describe sequence composition patterns (chaos game
+representation, CGR). The last 29 are calculated directly and added after
+training, so the network does not change them.
 
 ---
 
@@ -29,8 +34,11 @@ for the other end.
 
 ## Decay parameters (2 dims)
 
-**Dim 11: $\lambda_{5'}$** — exponential decay constant fitted to the 5′ C→T profile
-**Dim 12: $\lambda_{3'}$** — exponential decay constant fitted to the 3′ G→A profile
+Damage is highest at the last base and falls off further in. These two
+numbers describe how fast it falls.
+
+**Dim 11: $\lambda_{5'}$:** decay constant fitted to the 5′ C→T profile
+**Dim 12: $\lambda_{3'}$:** decay constant fitted to the 3′ G→A profile
 
 For positions $p = 0,\dots,4$ with rate $r_p$ above 0.011, AMBER regresses
 $\ln(r_p - 0.01)$ on $p$. It clamps the negative slope to [0.1, 2.0]
@@ -48,8 +56,8 @@ For the binning feature, each eligible alignment contributes a length. AMBER use
 
 ## Damage-stratified coverage (2 dims)
 
-**Dim 15:** $\ln(1 + \text{coverage from ancient reads})/5$
-**Dim 16:** $\ln(1 + \text{coverage from modern reads})/5$
+**Dim 15:** $\ln(1 + \text{coverage from high-damage reads})/5$
+**Dim 16:** $\ln(1 + \text{coverage from low-damage reads})/5$
 
 The high-damage channel sums the alignment length feature for reads with
 $p > 0.6$ and divides by contig length. The low-damage channel does the same
@@ -73,7 +81,8 @@ Terminal substitution rates beyond the primary C→T and G→A signals:
 
 ## CGR features (9 dims)
 
-Chaos Game Representation (CGR) maps a sequence onto a two-dimensional grid. AMBER computes CGR at three resolutions (k = 4, 5, 6 corresponding to 16×16, 32×32, 64×64 grids) and extracts three metrics at each:
+Chaos game representation (CGR) draws a sequence as points on a square grid,
+and different genomes leave different textures. AMBER computes CGR at three resolutions (k = 4, 5, 6 corresponding to 16×16, 32×32, 64×64 grids) and extracts three metrics at each:
 
 Each scale contributes Shannon entropy divided by log₂ of the number of
 occupied cells when more than one cell is occupied, the occupied fraction
@@ -96,7 +105,7 @@ See the [library feature equations](Co-assembly#library-features).
 | 129–138 | 10 | Damage profile (C→T 5′ pos 1–5, G→A 3′ pos 1–5) |
 | 139–140 | 2 | Decay parameters (λ₅, λ₃) |
 | 141–142 | 2 | Fragment length (mean, std) |
-| 143–144 | 2 | Damage-stratified coverage (ancient, modern) |
+| 143–144 | 2 | Damage-stratified coverage (high-damage, low-damage) |
 | 145–148 | 4 | Mismatch spectrum (T→C at 5′, C→T at 3′, other at 5′, other at 3′) |
 | 149–157 | 9 | CGR: 6 scale-transition slopes (ΔH, ΔO, ΔL at 16→32 and 32→64) + H₃₂, O₃₂, L₃₂ |
 | **Total** | **157** | |

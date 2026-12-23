@@ -1,5 +1,8 @@
 # Methods and Model
 
+This page explains how each step of AMBER works. Each section starts with
+the idea in plain words and then gives the formulas the code uses.
+
 ## Damage model
 
 Post-mortem deamination converts cytosine to uracil, which is sequenced as thymine. It occurs mostly in the single-stranded overhangs at fragment ends, giving a gradient of C→T substitutions at 5′ ends and (in double-stranded libraries) complementary G→A substitutions at 3′ ends [Briggs et al. 2007]. The binning decay feature describes the first five positions at each end.
@@ -9,6 +12,10 @@ give the smoothing and fit. The consensus caller estimates separate error
 profiles for each library.
 
 ## Per-read ancient probability
+
+For each read, AMBER asks whether the bases at its ends look more like
+damaged DNA or like ordinary sequencing errors. The answer is a weight
+between 0 and 1.
 
 The binning damage pass compares two emission models at informative
 terminal positions. The damaged model is fixed, with
@@ -39,6 +46,10 @@ answer different questions.
 
 ## Encoder and graph
 
+AMBER trains a small neural network to place contigs from the same genome
+close together. The network learns by comparing pieces of one contig with
+pieces of other contigs.
+
 Each training example has the complete contig and, by default, five random
 contiguous subsequences. AMBER recomputes coverage and tetranucleotide
 composition on each view. Contigs at the minimum view length have identical
@@ -48,9 +59,15 @@ than the number of eligible contigs.
 InfoNCE compares sibling views with negatives from other contigs. For
 negative similarity $s$, temperature $\tau$ and weight $w$, the weighted term is
 $\exp(w s/\tau)$. The marker weight is `--scg-boost` (2.0) for contigs that share
-a marker and 1 otherwise.
+a marker and 1 otherwise. A genome carries one copy of each single-copy
+marker gene, so two contigs with the same marker probably come from different
+genomes. The larger weight pushes such pairs further apart.
 
 ### Damage weight on negative pairs
+
+Two contigs with clearly different damage are unlikely to share a genome.
+This weight can use that difference. With the default options it has no
+effect, as explained below.
 
 The damage weight uses the pooled profile of each contig. Let $D$ be the mean
 of the smoothed rates at the three outermost positions of both ends, $P$ the
@@ -79,6 +96,9 @@ second weight $1 + \lambda  c_i c_j (1 - f_\text{compat})$, added to the logit a
 
 ### Neighbour graph and clustering
 
+Contigs that lie close together in the learned space are linked in a graph,
+and the graph is then split into groups. Each group is a bin.
+
 For each encoder restart, AMBER constructs an HNSW neighbour graph
 [Malkov and Yashunin 2020] using squared Euclidean distances. On unit
 vectors these are twice the cosine distances. The edge
@@ -89,7 +109,10 @@ the graph before Leiden clustering [Traag et al. 2019].
 
 `--resolution` sets the resolution. AMBER runs Leiden once for each of
 `--leiden-restarts` seeds and three more times from the most frequent
-assignment of each contig, then keeps the partition with the highest score:
+assignment of each contig, then keeps the partition with the highest score.
+The score ranks partitions first by the number of nearly complete, clean
+bins, then by the next tier down, and so on. The last term only breaks ties.
+
 
 ```math
 Q = 10^{8} N(90,5) + 10^{6} N(75,5) + 5\cdot10^{5} N(72,5) + 10^{4} N(50,10) + 10^{2} N(30,5) + \sum_i \frac{C_i - 5 T_i}{10^{4}}
@@ -104,14 +127,17 @@ uses the fraction of these partitions in which two contigs share a bin,
 with `--consensus-threshold` controlling edge retention. Combining archives
 from separate invocations uses the different denominator below.
 
-## `amber resolve` — co-binning consensus
+## Combining runs with `amber resolve`
 
-Given $R$ AMBER runs (each producing a `run.abin` archive), `amber resolve` builds a **co-binning affinity graph** and re-clusters it.
+Separate runs can place a few contigs differently. `amber resolve` keeps the
+pairs of contigs that most runs put in the same bin and clusters them again.
+Given $R$ runs, each with a `run.abin` archive, it builds a graph of how
+often contigs were binned together.
 
 ### Co-binning affinity
 
 For each pair of contigs $(i, j)$, let:
-- $E_{ij}$ = number of runs in which $i$ and $j$ are assigned to the **same bin**
+- $E_{ij}$ = number of runs in which $i$ and $j$ are assigned to the same bin
 - $R_i$ = number of runs supplying an embedding for contig $i$, including runs where it was unbinned
 
 The per-pair affinity is:
@@ -136,6 +162,11 @@ If the first archive carries marker assignments, a pair of marker-carrying conti
 
 ## EM deconvolution (`amber deconvolve`)
 
+One sample can hold old and recent DNA from the same organism. `amber
+deconvolve` sorts the reads of each contig into two groups, one with the
+damage pattern of old DNA and one without, and can build a consensus for
+each.
+
 AMBER estimates a mixture of two components using terminal base observations. The optional length model adds fragment-length evidence. The E-step estimates component probabilities given the observations. The M-step updates the mixture fraction and, unless `--fixed-damage` is enabled, the damage parameters.
 
 A high posterior for the component labelled `ancient` indicates support under this model. It does not establish a date. See the [polishing command](Co-assembly#polishing-command) for a consensus across all molecules.
@@ -149,6 +180,10 @@ With `--damage-genotype`, AMBER estimates damage profiles from other contigs and
 ---
 
 ## Internal quality estimation
+
+While clustering, AMBER needs a quick estimate of how complete and how
+contaminated each bin is. It counts marker genes that should appear once
+per genome.
 
 The binning quality estimator scores bacterial and archaeal marker sets
 separately. For each marker set it averages the fractions of markers
