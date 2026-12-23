@@ -4,7 +4,7 @@
 
 Post-mortem deamination converts cytosine to uracil, which is sequenced as thymine. It occurs mostly in the single-stranded overhangs at fragment ends, giving a gradient of C→T substitutions at 5′ ends and (in double-stranded libraries) complementary G→A substitutions at 3′ ends [Briggs et al. 2007]. The binning decay feature describes the first five positions at each end.
 For the substitution rate $r$ at distance $p$ (outermost position zero), the
-fitted curve is $r(p) = 0.01 + d\,e^{-\lambda p}$. The [feature definitions](aDNA-Features)
+fitted curve is $r(p) = 0.01 + d e^{-\lambda p}$. The [feature definitions](aDNA-Features)
 give the smoothing and fit. The consensus caller estimates separate error
 profiles for each library.
 
@@ -12,15 +12,15 @@ profiles for each library.
 
 The binning damage pass compares two emission models at informative
 terminal positions. The damaged model is fixed, with
-$d = 0.01 + 0.3\,e^{-0.5p}$ at both ends, and does not use the fitted curve of
+$d = 0.01 + 0.3 e^{-0.5p}$ at both ends, and does not use the fitted curve of
 the contig. If $e$ is the error probability and $d$ the modelled
 deamination probability at that distance, the damaged model assigns
-$d(1-e) + (1-d)\,e/3$ to the characteristic substitution and $(1-d)(1-e)$
+$d(1-e) + (1-d) e/3$ to the characteristic substitution and $(1-d)(1-e)$
 to a match. The background uses $e/3$ and $1-e$, respectively. Let $A$ and $M$ be
 the sums of log likelihoods under these models. The read weight is
 
 ```math
-p = \frac{1}{1 + \exp\!\left(-\operatorname{clip}(A - M,\,-20,\,20)\right)}
+p = \frac{1}{1 + \exp\left(-\mathrm{clip}(A - M, -20, 20)\right)}
 ```
 
 An uninformative alignment receives 0.5. The terminal walk distinguishes
@@ -61,9 +61,9 @@ less than 0.1. Otherwise
 
 ```math
 \begin{aligned}
-f_\text{compat} &= \tfrac{1}{2}\left[\exp\!\left(-\frac{|D_i - D_j|}{0.2}\right) + \exp\!\left(-\frac{z^2}{2}\right)\right],
+f_\text{compat} &= \tfrac{1}{2}\left[\exp\left(-\frac{|D_i - D_j|}{0.2}\right) + \exp\left(-\frac{z^2}{2}\right)\right],
 \qquad z = \frac{|P_i - P_j|}{\sqrt{V_i + V_j + 0.001}} \\
-w_\text{damage} &= \operatorname{clip}\!\left(1 - \lambda\, c_i c_j \left(1 - f_\text{compat}\right),\, w_\text{min},\, 1\right),
+w_\text{damage} &= \mathrm{clip}\left(1 - \lambda  c_i c_j \left(1 - f_\text{compat}\right),  w_\text{min},  1\right),
 \qquad c = \frac{n_\text{eff}}{n_\text{eff} + 60}
 \end{aligned}
 ```
@@ -75,7 +75,7 @@ marker weight is at least 1 and the damage weight at most 1, so the damage
 weight has no effect on training with the default options. It is active
 with `--no-scg-infonce` or `--scg-supcon`. With `--damage-push` the marker
 weight still multiplies the similarity, and discordant pairs receive a
-second weight $1 + \lambda\, c_i c_j (1 - f_\text{compat})$, added to the logit as its log.
+second weight $1 + \lambda  c_i c_j (1 - f_\text{compat})$, added to the logit as its log.
 
 ### Neighbour graph and clustering
 
@@ -92,7 +92,7 @@ the graph before Leiden clustering [Traag et al. 2019].
 assignment of each contig, then keeps the partition with the highest score:
 
 ```math
-Q = 10^{8} N(90,5) + 10^{6} N(75,5) + 5\cdot10^{5} N(72,5) + 10^{4} N(50,10) + 10^{2} N(30,5) + \sum_i \frac{C_i - 5\,T_i}{10^{4}}
+Q = 10^{8} N(90,5) + 10^{6} N(75,5) + 5\cdot10^{5} N(72,5) + 10^{4} N(50,10) + 10^{2} N(30,5) + \sum_i \frac{C_i - 5 T_i}{10^{4}}
 ```
 
 $N(c,t)$ counts bins of at least 200 kb with internal completeness of at
@@ -117,7 +117,7 @@ For each pair of contigs $(i, j)$, let:
 The per-pair affinity is:
 
 ```math
-p_{\text{cobin}}(i,j) = \frac{E_{ij}}{\min(R_i,\, R_j)}
+p_{\text{cobin}}(i,j) = \frac{E_{ij}}{\min(R_i,  R_j)}
 ```
 
 A contig present in an archive with an embedding counts towards the denominator even when unbinned. Only pairs with a shared non-negative label in a run contribute to the numerator.
@@ -127,7 +127,7 @@ A contig present in an archive with an embedding counts towards the denominator 
 AMBER retains pairs at or above `--min-cobin-frac` (default 2/3). For mean embeddings $\bar{x}_i$ and bandwidth $b$, the edge weight is
 
 ```math
-w_{ij}=p_{\text{cobin}}(i,j)\exp\!\left(-\|\bar{x}_i-\bar{x}_j\|_2/b\right)
+w_{ij}=p_{\text{cobin}}(i,j)\exp\left(-\|\bar{x}_i-\bar{x}_j\|_2/b\right)
 ```
 
 Leiden partitions are ranked by an internal marker score. Increasing the number of input runs can change the partition in either direction.

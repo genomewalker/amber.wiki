@@ -40,9 +40,9 @@ at positions 1 and 2. Pooling uses the raw counts across libraries.
 \begin{aligned}
 f_h &= \frac{\sum_s k_{sh}}{\sum_s n_{sh}} \quad (0 \text{ if the denominator is } 0) \\
 \tilde f_{sh} &= \frac{k_{sh} + 10 f_h}{n_{sh} + 10} \\
-\tilde m_s &= \frac{\sum_r m_{sr} + 5\, m_\text{pool}}{N_s + 5} \\
-d_s(w) &= \frac{1}{B}\sum_r w_{sr}\, b_{sr} \\
-v_s &= \left(\tilde f_{s1},\ \tilde f_{s2},\ \tilde f_{s3},\ \tilde f_{s4},\ \tfrac{1}{5}\ln\!\left(1+d_s(p)\right),\ \tfrac{1}{5}\ln\!\left(1+d_s(1-p)\right),\ \tilde m_s/150\right)
+\tilde m_s &= \frac{\sum_r m_{sr} + 5  m_\text{pool}}{N_s + 5} \\
+d_s(w) &= \frac{1}{B}\sum_r w_{sr}  b_{sr} \\
+v_s &= \left(\tilde f_{s1},\ \tilde f_{s2},\ \tilde f_{s3},\ \tilde f_{s4},\ \tfrac{1}{5}\ln\left(1+d_s(p)\right),\ \tfrac{1}{5}\ln\left(1+d_s(1-p)\right),\ \tilde m_s/150\right)
 \end{aligned}
 ```
 
@@ -103,7 +103,7 @@ alignments. This reproduces the reference fast path and is a limitation
 when MD and query positions diverge.
 
 For Phred quality $Q$, set $e = 10^{-Q/10}$. Missing qualities use Q20 and
-values above 93 are capped at Q93. A match contributes $\ln \operatorname{clip}(1-e,\ 0.0001,\ 0.9999)$, a mismatch $\ln\left(\max(e, 10^{-10})/3\right)$ and each deletion
+values above 93 are capped at Q93. A match contributes $\ln \mathrm{clip}(1-e,\ 0.0001,\ 0.9999)$, a mismatch $\ln\left(\max(e, 10^{-10})/3\right)$ and each deletion
 base encountered before the cursor reaches the query end contributes
 $-6.907755279$. The record score is `ZS`. The placement score `ZF` sums
 the two mate scores, or equals `ZS` for a single record.
@@ -130,7 +130,7 @@ in the following sums, with $c(u) = u$.
 s_{iu} &= \max_a s_{ia} - 2 \\
 Z_i &= \sum_a \theta_{c(a)} \exp(s_{ia}) \\
 r_{ia} &= \frac{\theta_{c(a)} \exp(s_{ia})}{Z_i} \\
-\theta'_j &\propto 0.01 + \sum_i \sum_{a:\,c(a)=j} \operatorname{clip}\!\left(r_{ia},\ 10^{-12},\ 0.999\right)
+\theta'_j &\propto 0.01 + \sum_i \sum_{a: c(a)=j} \mathrm{clip}\left(r_{ia},\ 10^{-12},\ 0.999\right)
 \end{aligned}
 ```
 
